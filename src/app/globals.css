@@ -1,26 +1,41 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --bg-paper: #F7F7F3;
+  --bg-stage-1: #F7F7F3;
+  --bg-stage-2: #F4F3EE;
+  --bg-stage-3: #F1EFE8;
+  --bg-stage-4: #ECE9E0;
+  --text-primary: #20231F;
+  --text-muted: rgba(32, 35, 31, 0.68);
+  --forest-green: #315B43;
+  --accent-red: #C83D3D;
+  --surface-secondary: #E8E5DC;
+  --earth-tone: #B8A58A;
+  --border-hairline: rgba(32, 35, 31, 0.14);
+
+  --space-section: clamp(4.5rem, 8vw, 7.5rem);
+  --container-max: 1320px;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg-paper);
+  --color-foreground: var(--text-primary);
+  --font-sans: "Inter", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: "Cormorant Garamond", "DM Serif Display", Georgia, "Palatino Linotype", Palatino, serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg-paper);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: clip;
 }
