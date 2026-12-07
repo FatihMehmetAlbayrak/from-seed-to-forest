@@ -22,16 +22,16 @@ export default function ProgressIndicator({
               key={step}
               className={`h-1 rounded-full transition-all ${
                 isCurrent
-                  ? "w-7 bg-[var(--forest-green)]"
+                  ? "w-7 bg-[var(--color-forest)]"
                   : isCompleted
-                  ? "w-3 bg-[var(--forest-green)]/45"
-                  : "w-3 bg-[var(--earth-tone)]/45"
+                  ? "w-3 bg-[var(--color-forest)]/45"
+                  : "w-3 bg-[var(--color-sand)]"
               }`}
             />
           );
         })}
       </div>
-      <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--text-primary)]/55">
+      <span className="font-mono text-[10px] tracking-[0.18em] text-[var(--color-ink-subtle)]">
         0{current} / 0{total}
       </span>
     </div>

@@ -19,7 +19,7 @@ export default function ForestTooltip({
 
   return (
     <div
-      className={`pointer-events-none absolute z-30 hidden sm:block w-60 -translate-y-1/2 border border-[#DCD6C8] bg-[#F8F8F5]/95 px-3.5 py-2.5 shadow-[0_14px_34px_-12px_rgba(32,35,31,0.2)] backdrop-blur-md transition-all duration-150 ${
+      className={`pointer-events-none absolute z-30 hidden sm:block w-60 -translate-y-1/2 border border-[var(--color-border-strong)] bg-[var(--color-paper)]/96 px-3.5 py-2.5 backdrop-blur-sm transition-all duration-150 ${
         placeLeft ? "-translate-x-[calc(100%+18px)]" : "translate-x-[18px]"
       }`}
       style={{
@@ -28,17 +28,17 @@ export default function ForestTooltip({
       }}
     >
       <div className="flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C83D3D]">
+        <span className="font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[var(--color-marker)]">
           {forest.city}
         </span>
-        <span className="font-mono text-[9px] text-[#20231F]/45">
+        <span className="font-mono text-[9px] text-[var(--color-ink-subtle)]">
           DETAY İÇİN TIKLA
         </span>
       </div>
-      <div className="mt-0.5 font-serif text-base text-[#20231F]">
+      <div className="mt-0.5 font-serif text-base text-[var(--color-ink)]">
         {forest.forest}
       </div>
-      <div className="mt-1 text-xs leading-snug text-[#20231F]/75">
+      <div className="mt-1 text-xs leading-snug text-[var(--color-ink-muted)]">
         {forest.shortInfo}
       </div>
     </div>

@@ -1,0 +1,151 @@
+"use client";
+
+import { useState } from "react";
+import { TREE_SPECIES } from "@/data/species";
+
+const HORIZONS = [10, 25, 50] as const;
+
+export default function CarbonCalculator() {
+  const [speciesId, setSpeciesId] = useState(TREE_SPECIES[1].id); // Toros Sediri
+  const [treeCount, setTreeCount] = useState(25);
+  const [years, setYears] = useState<(typeof HORIZONS)[number]>(25);
+
+  const species =
+    TREE_SPECIES.find((s) => s.id === speciesId) ?? TREE_SPECIES[0];
+
+  const totalCarbonKg = species.carbonPerYearKg * treeCount * years;
+  const totalOxygenKg = species.oxygenKgPerYear * treeCount * years;
+  const totalWaterLiters =
+    species.waterRetentionLitersPerYear * treeCount * years;
+
+  return (
+    <section
+      id="hesaplayici"
+      aria-label="Karbon, oksijen ve su etkisi hesaplayıcı"
+      className="border-t border-[var(--color-border)] bg-[var(--color-sand-soft)] py-14 md:py-20"
+    >
+      <div className="editorial-container">
+        <div className="max-w-2xl">
+          <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--color-forest)]">
+            EKOLOJİK ETKİ SİMÜLASYONU
+          </div>
+          <h2 className="editorial-stage-title mt-2">
+            Karbon, Oksijen ve Su Tutulum Hesaplayıcı
+          </h2>
+          <p className="editorial-body mt-2">
+            Seçtiğiniz yerli ağaç türü, ağaç sayısı ve büyüme süresine göre
+            uzun vadeli yaklaşık ekosistem katkısını hesaplayın.
+          </p>
+        </div>
+
+        <div className="mt-10 grid grid-cols-1 gap-10 lg:grid-cols-[45%_55%]">
+          <div className="space-y-6 border border-[var(--color-border)] bg-[var(--color-paper)] p-6">
+            <div>
+              <label
+                htmlFor="calc-species"
+                className="block font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]"
+              >
+                AĞAÇ TÜRÜ
+              </label>
+              <select
+                id="calc-species"
+                value={species.id}
+                onChange={(e) => setSpeciesId(e.target.value)}
+                className="mt-2 w-full border border-[var(--color-border-strong)] bg-[var(--color-paper)] px-3.5 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-forest)] focus:outline-none"
+              >
+                {TREE_SPECIES.map((sp) => (
+                  <option key={sp.id} value={sp.id}>
+                    {sp.commonName} (~{sp.carbonPerYearKg} kg CO₂/yıl)
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em]">
+                <label htmlFor="calc-count" className="text-[var(--color-ink-subtle)]">
+                  AĞAÇ SAYISI
+                </label>
+                <span className="font-semibold text-[var(--color-forest)]">
+                  {treeCount} AĞAÇ
+                </span>
+              </div>
+              <input
+                id="calc-count"
+                type="range"
+                min={1}
+                max={200}
+                value={treeCount}
+                onChange={(e) => setTreeCount(Number(e.target.value))}
+                className="mt-3 w-full accent-[var(--color-forest)]"
+              />
+            </div>
+
+            <div>
+              <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                ZAMAN UFKU
+              </div>
+              <div className="mt-2 flex gap-2">
+                {HORIZONS.map((h) => {
+                  const active = years === h;
+                  return (
+                    <button
+                      key={h}
+                      type="button"
+                      onClick={() => setYears(h)}
+                      className={`flex-1 cursor-pointer border py-2 font-mono text-xs tracking-[0.14em] transition-colors ${
+                        active
+                          ? "border-[var(--color-forest)] bg-[var(--color-forest)] text-[var(--color-paper)]"
+                          : "border-[var(--color-border-strong)] bg-[var(--color-paper)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
+                      }`}
+                    >
+                      {h} YIL
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 divide-y divide-[var(--color-border)] border border-[var(--color-border)] bg-[var(--color-paper)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div className="p-6">
+              <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                TUTULAN KARBON
+              </div>
+              <div className="mt-3 font-serif text-3xl text-[var(--color-forest)] sm:text-4xl">
+                {(totalCarbonKg / 1000).toFixed(1)} t
+              </div>
+              <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
+                {totalCarbonKg.toLocaleString("tr-TR")} kg CO₂
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                ÜRETİLEN OKSİJEN
+              </div>
+              <div className="mt-3 font-serif text-3xl text-[var(--color-ink)] sm:text-4xl">
+                {(totalOxygenKg / 1000).toFixed(1)} t
+              </div>
+              <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
+                {totalOxygenKg.toLocaleString("tr-TR")} kg O₂
+              </div>
+            </div>
+
+            <div className="p-6">
+              <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                TUTULAN YAĞMUR SUYU
+              </div>
+              <div className="mt-3 font-serif text-3xl text-[var(--color-ink)] sm:text-4xl">
+                {Math.round(totalWaterLiters / 1000).toLocaleString("tr-TR")} m³
+              </div>
+              <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
+                {totalWaterLiters.toLocaleString("tr-TR")} litre
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

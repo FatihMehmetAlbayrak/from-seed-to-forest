@@ -1,45 +1,118 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { STAGES } from "@/data/stages";
 import GrowthStage from "./GrowthStage";
+import MediaFrame from "./MediaFrame";
 
 export default function GrowthStory() {
   const [activeStage, setActiveStage] = useState(0);
+  const [isStoryInView, setIsStoryInView] = useState(false);
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const intersectingRef = useRef<Set<number>>(new Set());
 
   useEffect(() => {
-    const articles = Array.from(
-      document.querySelectorAll<HTMLElement>("article[data-stage]")
-    );
-    if (articles.length === 0) return;
+    const section = sectionRef.current;
+    if (!section) return;
 
-    const observer = new IntersectionObserver(
+    const sectionObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting) {
-            const idx = Number(entry.target.getAttribute("data-stage"));
-            if (!Number.isNaN(idx)) setActiveStage(idx);
-          }
+          setIsStoryInView(entry.isIntersecting);
         }
       },
-      { threshold: 0.45 }
+      { threshold: 0.02 }
+    );
+    sectionObserver.observe(section);
+
+    const articles = Array.from(
+      section.querySelectorAll<HTMLElement>("article[data-stage]")
+    );
+    if (articles.length === 0) {
+      return () => sectionObserver.disconnect();
+    }
+
+    const pickClosestStage = () => {
+      if (intersectingRef.current.size === 0) return;
+      const viewportCenter = window.innerHeight * 0.5;
+      let bestIdx = -1;
+      let bestDistance = Infinity;
+
+      for (const idx of intersectingRef.current) {
+        const el = articles[idx];
+        if (!el) continue;
+        const rect = el.getBoundingClientRect();
+        const center = (rect.top + rect.bottom) * 0.5;
+        const distance = Math.abs(center - viewportCenter);
+        if (distance < bestDistance) {
+          bestDistance = distance;
+          bestIdx = idx;
+        }
+      }
+
+      if (bestIdx !== -1) {
+        setActiveStage(bestIdx);
+      }
+    };
+
+    const stageObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const idx = Number(entry.target.getAttribute("data-stage"));
+          if (Number.isNaN(idx)) continue;
+          if (entry.isIntersecting) {
+            intersectingRef.current.add(idx);
+          } else {
+            intersectingRef.current.delete(idx);
+          }
+        }
+        pickClosestStage();
+      },
+      {
+        rootMargin: "-35% 0px -45% 0px",
+        threshold: [0, 0.25, 0.5],
+      }
     );
 
-    articles.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    articles.forEach((el) => stageObserver.observe(el));
+    return () => {
+      sectionObserver.disconnect();
+      stageObserver.disconnect();
+    };
   }, []);
 
+  const currentStage = STAGES[activeStage] ?? STAGES[0];
+
   return (
-    <section id="yasam-dongusu" aria-label="Tohumun yaşam döngüsü">
-      {STAGES.map((stage, idx) => (
-        <GrowthStage
-          key={stage.id}
-          stageData={stage}
-          index={idx}
-          total={STAGES.length}
-          isActive={activeStage === idx}
-        />
-      ))}
+    <section
+      ref={sectionRef}
+      id="yasam-dongusu"
+      aria-label="Tohumun yaşam döngüsü"
+      style={{ backgroundColor: currentStage.bgVar }}
+      className="relative w-full border-t border-[var(--color-border)] transition-colors duration-500 motion-reduce:transition-none"
+    >
+      <div className="editorial-container grid grid-cols-1 gap-8 py-12 lg:grid-cols-[45%_55%] lg:items-start lg:gap-12 lg:py-0">
+        {/* Shared Media Column: Top of story on mobile, sticky right column on desktop */}
+        <div className="order-1 lg:order-2 lg:sticky lg:top-24 lg:py-24">
+          <MediaFrame
+            stage={currentStage.stage}
+            media={currentStage.media}
+            isActive={isStoryInView}
+          />
+        </div>
+
+        {/* Text Stages Column: Natural scroll flow */}
+        <div className="order-2 lg:order-1">
+          {STAGES.map((stage, idx) => (
+            <GrowthStage
+              key={stage.id}
+              stageData={stage}
+              index={idx}
+              total={STAGES.length}
+            />
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

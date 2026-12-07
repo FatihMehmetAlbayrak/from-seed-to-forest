@@ -1,41 +1,101 @@
 @import "tailwindcss";
 
 :root {
-  --bg-paper: #F7F7F3;
-  --bg-stage-1: #F7F7F3;
-  --bg-stage-2: #F4F3EE;
-  --bg-stage-3: #F1EFE8;
-  --bg-stage-4: #ECE9E0;
-  --text-primary: #20231F;
-  --text-muted: rgba(32, 35, 31, 0.68);
-  --forest-green: #315B43;
-  --accent-red: #C83D3D;
-  --surface-secondary: #E8E5DC;
-  --earth-tone: #B8A58A;
-  --border-hairline: rgba(32, 35, 31, 0.14);
+  /* Core Editorial Palette */
+  --color-paper: #FFFFFF;
+  --color-ink: #20231F;
+  --color-forest: #315B43;
+  --color-marker: #C83D3D;
+  --color-sand: #EAE8E0;
 
-  --space-section: clamp(4.5rem, 8vw, 7.5rem);
+  /* Derived Text & Hairline Borders */
+  --color-ink-muted: color-mix(in srgb, var(--color-ink) 68%, transparent);
+  --color-ink-subtle: color-mix(in srgb, var(--color-ink) 48%, transparent);
+  --color-border: color-mix(in srgb, var(--color-ink) 14%, transparent);
+  --color-border-strong: color-mix(in srgb, var(--color-ink) 28%, transparent);
+  --color-sand-soft: color-mix(in srgb, var(--color-sand) 48%, var(--color-paper));
+  --color-earth: color-mix(in srgb, var(--color-ink) 34%, var(--color-sand));
+
+  /* Stage Background Progression (Paper -> Sand) */
+  --bg-stage-1: var(--color-paper);
+  --bg-stage-2: color-mix(in srgb, var(--color-sand) 26%, var(--color-paper));
+  --bg-stage-3: color-mix(in srgb, var(--color-sand) 52%, var(--color-paper));
+  --bg-stage-4: color-mix(in srgb, var(--color-sand) 76%, var(--color-paper));
+
+  /* Semantic Aliases */
+  --bg-paper: var(--color-paper);
+  --text-primary: var(--color-ink);
+  --text-muted: var(--color-ink-muted);
+  --forest-green: var(--color-forest);
+  --accent-red: var(--color-marker);
+  --surface-secondary: var(--color-sand);
+  --earth-tone: var(--color-earth);
+  --border-hairline: var(--color-border);
+
+  /* Centralized Layout & Spacing System */
   --container-max: 1320px;
+  --space-gutter: clamp(1.25rem, 4vw, 2.5rem);
+  --space-section: clamp(4.5rem, 8vw, 7.5rem);
+  --space-block: clamp(1.5rem, 3vw, 2.5rem);
+
+  /* Responsive Typography Scales */
+  --text-display: clamp(2.35rem, 4.6vw, 4rem);
+  --text-stage-title: clamp(2.1rem, 3.8vw, 3.25rem);
+  --text-lead: clamp(0.95rem, 1.1vw, 1.0625rem);
 }
 
 @theme inline {
-  --color-background: var(--bg-paper);
-  --color-foreground: var(--text-primary);
-  --font-sans: "Inter", "Manrope", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-serif: "Cormorant Garamond", "DM Serif Display", Georgia, "Palatino Linotype", Palatino, serif;
+  --color-background: var(--color-paper);
+  --color-foreground: var(--color-ink);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-serif: var(--font-cormorant), Georgia, "Palatino Linotype", Palatino, serif;
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
 }
 
 html {
-  background: var(--bg-paper);
-  color: var(--text-primary);
+  background: var(--color-paper);
+  color: var(--color-ink);
   scroll-behavior: smooth;
   overflow-x: clip;
 }
 
 body {
-  background: var(--bg-paper);
-  color: var(--text-primary);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
   overflow-x: clip;
+}
+
+@layer components {
+  .editorial-container {
+    width: 100%;
+    max-width: var(--container-max);
+    margin-inline: auto;
+    padding-inline: var(--space-gutter);
+  }
+
+  .editorial-display {
+    font-family: var(--font-serif);
+    font-size: var(--text-display);
+    font-weight: 400;
+    line-height: 1.06;
+    letter-spacing: -0.02em;
+    color: var(--color-ink);
+  }
+
+  .editorial-stage-title {
+    font-family: var(--font-serif);
+    font-size: var(--text-stage-title);
+    font-weight: 400;
+    line-height: 1.08;
+    letter-spacing: -0.015em;
+    color: var(--color-ink);
+  }
+
+  .editorial-body {
+    font-family: var(--font-sans);
+    font-size: var(--text-lead);
+    line-height: 1.7;
+    color: var(--color-ink-muted);
+  }
 }

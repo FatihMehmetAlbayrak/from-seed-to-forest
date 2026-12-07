@@ -68,8 +68,8 @@ export default function ForestMarker({
         cx={markerX}
         cy={markerY}
         r={isLit ? 7.2 : 4.2}
-        fill="#C83D3D"
-        stroke="#FFFFFF"
+        fill="var(--color-marker)"
+        stroke="var(--color-paper)"
         strokeWidth="1.5"
         className="transition-all duration-200"
       />

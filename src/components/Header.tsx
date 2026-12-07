@@ -1,38 +1,52 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+
+const NAV_ITEMS = [
+  { href: "/", label: "Atlas" },
+  { href: "/ormanlar", label: "Ormanlar" },
+  { href: "/turler", label: "Ağaç Türleri" },
+  { href: "/ekosistem", label: "Ekosistem & İklim" },
+];
+
 export default function Header() {
+  const pathname = usePathname();
+
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-[var(--border-hairline)] bg-[var(--bg-paper)]/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[var(--container-max)] items-center justify-between gap-4 px-5 py-3.5 md:px-10">
-        <a
-          href="#kesfet"
-          className="font-mono text-xs font-semibold tracking-[0.22em] text-[var(--text-primary)] whitespace-nowrap"
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--color-border)] bg-[var(--color-paper)]/92 backdrop-blur-md">
+      <div className="editorial-container flex items-center justify-between gap-4 py-3.5">
+        <Link
+          href="/"
+          className="font-mono text-xs font-semibold tracking-[0.22em] text-[var(--color-ink)] whitespace-nowrap"
         >
           ORMAN ATLASI.
-        </a>
+        </Link>
 
         <nav
           aria-label="Ana navigasyon"
-          className="flex items-center gap-4 text-xs text-[var(--text-primary)]/75 sm:gap-7 sm:text-sm"
+          className="flex items-center gap-4 text-xs text-[var(--color-ink-muted)] sm:gap-7 sm:text-sm overflow-x-auto"
         >
-          <a
-            href="#kesfet"
-            className="transition-colors hover:text-[var(--forest-green)] whitespace-nowrap"
-          >
-            Keşfet
-          </a>
-          <a
-            href="#yasam-dongusu"
-            className="transition-colors hover:text-[var(--forest-green)] whitespace-nowrap"
-          >
-            Yaşam Döngüsü
-          </a>
-          <a
-            href="#hakkinda"
-            className="transition-colors hover:text-[var(--forest-green)] whitespace-nowrap"
-          >
-            Hakkında
-          </a>
+          {NAV_ITEMS.map((item) => {
+            const isActive =
+              item.href === "/"
+                ? pathname === "/"
+                : pathname.startsWith(item.href);
+
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`whitespace-nowrap border-b py-0.5 transition-colors ${
+                  isActive
+                    ? "border-[var(--color-forest)] font-medium text-[var(--color-forest)]"
+                    : "border-transparent hover:text-[var(--color-forest)]"
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
         </nav>
       </div>
     </header>

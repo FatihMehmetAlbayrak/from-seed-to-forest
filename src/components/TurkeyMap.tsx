@@ -12,9 +12,18 @@ import ForestDetailDrawer from "./ForestDetailDrawer";
 const WIDTH = 1000;
 const HEIGHT = 430;
 
+const CLIMATE_FILTERS = [
+  { id: "all", label: "Tümü" },
+  { id: "Karadeniz", label: "Karadeniz" },
+  { id: "Marmara", label: "Marmara" },
+  { id: "Akdeniz", label: "Akdeniz" },
+  { id: "Yüksek", label: "Yüksek Dağ & Karasal" },
+] as const;
+
 export default function TurkeyMap() {
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [climateFilter, setClimateFilter] = useState<string>("all");
 
   const { pathD, projectedForests } = useMemo(() => {
     const feature = turkeyGeoRaw as unknown as Feature<Geometry>;
@@ -40,13 +49,51 @@ export default function TurkeyMap() {
     return { pathD: d, projectedForests: pts };
   }, []);
 
+  const visibleForests = useMemo(() => {
+    if (climateFilter === "all") return projectedForests;
+    return projectedForests.filter((f) => {
+      if (climateFilter === "Yüksek") {
+        return (
+          f.climate.includes("Yüksek") ||
+          f.climate.includes("Karasal") ||
+          f.climate.includes("Alpin")
+        );
+      }
+      return f.climate.includes(climateFilter);
+    });
+  }, [projectedForests, climateFilter]);
+
   const previewForest =
-    projectedForests.find((f) => f.id === (hoveredId ?? selectedId)) ?? null;
+    visibleForests.find((f) => f.id === (hoveredId ?? selectedId)) ?? null;
   const selectedForest =
-    projectedForests.find((f) => f.id === selectedId) ?? null;
+    visibleForests.find((f) => f.id === selectedId) ?? null;
 
   return (
     <div className="relative mx-auto w-full max-w-5xl">
+      {/* Subtle editorial climate filter bar */}
+      <div className="mb-4 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 border-b border-[var(--color-border)] pb-3">
+        {CLIMATE_FILTERS.map((filter) => {
+          const active = climateFilter === filter.id;
+          return (
+            <button
+              key={filter.id}
+              type="button"
+              onClick={() => {
+                setClimateFilter(filter.id);
+                setHoveredId(null);
+              }}
+              className={`cursor-pointer font-mono text-[10px] tracking-[0.16em] uppercase transition-colors ${
+                active
+                  ? "font-semibold text-[var(--color-forest)] underline underline-offset-4"
+                  : "text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)]"
+              }`}
+            >
+              {filter.label}
+            </button>
+          );
+        })}
+      </div>
+
       <div className="relative">
         <svg
           viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
@@ -83,15 +130,15 @@ export default function TurkeyMap() {
           {/* Real Turkey SVG Borders — thin black lines on off-white */}
           <path
             d={pathD}
-            fill="#FFFFFF"
-            stroke="var(--text-primary)"
+            fill="var(--color-paper)"
+            stroke="var(--color-ink)"
             strokeWidth="1.05"
             strokeLinejoin="round"
             strokeLinecap="round"
           />
 
           {/* Interactive Forest Markers */}
-          {projectedForests.map((f) => (
+          {visibleForests.map((f) => (
             <ForestMarker
               key={f.id}
               forest={f}

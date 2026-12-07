@@ -72,10 +72,10 @@ export default function GrowthStageVisual({
     const drawSoilLayer = (w: number, h: number, soilY: number) => {
       // Topsoil gradient
       const grad = ctx.createLinearGradient(0, soilY, 0, h);
-      grad.addColorStop(0, "rgba(74, 50, 34, 0.94)");
-      grad.addColorStop(0.28, "rgba(48, 32, 21, 0.97)");
-      grad.addColorStop(0.75, "rgba(28, 19, 13, 0.88)");
-      grad.addColorStop(1, "rgba(24, 16, 11, 0)");
+      grad.addColorStop(0, "rgba(138, 115, 88, 0.92)");
+      grad.addColorStop(0.28, "rgba(68, 59, 47, 0.95)");
+      grad.addColorStop(0.75, "rgba(32, 35, 31, 0.88)");
+      grad.addColorStop(1, "rgba(32, 35, 31, 0)");
       ctx.fillStyle = grad;
 
       ctx.beginPath();
@@ -90,7 +90,7 @@ export default function GrowthStageVisual({
       ctx.fill();
 
       // Subtle mineral pebbles inside soil strata
-      ctx.fillStyle = "rgba(255, 248, 235, 0.08)";
+      ctx.fillStyle = "rgba(234, 232, 224, 0.16)";
       for (const p of pebbles) {
         ctx.beginPath();
         ctx.arc(p.rx * w, soilY + p.ry * (h - soilY), p.r, 0, Math.PI * 2);
@@ -98,7 +98,7 @@ export default function GrowthStageVisual({
       }
 
       // Mossy surface rim
-      ctx.strokeStyle = "rgba(101, 163, 13, 0.42)";
+      ctx.strokeStyle = "rgba(49, 91, 67, 0.52)";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
       for (let x = 0; x <= w; x += 20) {
@@ -127,7 +127,7 @@ export default function GrowthStageVisual({
       ctx.fill();
 
       // Delicate leaf midrib
-      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
       ctx.lineWidth = 0.8;
       ctx.beginPath();
       ctx.moveTo(2, 0);
@@ -151,9 +151,9 @@ export default function GrowthStageVisual({
         y,
         radius
       );
-      grad.addColorStop(0, `rgba(74, 222, 128, ${0.42 * alpha})`);
-      grad.addColorStop(0.6, `rgba(22, 163, 74, ${0.52 * alpha})`);
-      grad.addColorStop(1, `rgba(20, 83, 45, ${0.15 * alpha})`);
+      grad.addColorStop(0, `rgba(120, 145, 123, ${0.38 * alpha})`);
+      grad.addColorStop(0.6, `rgba(49, 91, 67, ${0.48 * alpha})`);
+      grad.addColorStop(1, `rgba(38, 61, 48, ${0.18 * alpha})`);
       ctx.fillStyle = grad;
       ctx.beginPath();
       ctx.arc(x + sway * 18, y, radius, 0, Math.PI * 2);
@@ -177,7 +177,7 @@ export default function GrowthStageVisual({
       const ex = x + Math.cos(angle) * segLen;
       const ey = y + Math.sin(angle) * segLen;
 
-      ctx.strokeStyle = depth <= 2 ? "#4a3222" : "#5e412d";
+      ctx.strokeStyle = depth <= 2 ? "#8A7358" : "#B5A18A";
       ctx.lineWidth = width;
       ctx.lineCap = "round";
       ctx.beginPath();
@@ -192,8 +192,8 @@ export default function GrowthStageVisual({
         }
         const leafColor =
           depth % 2 === 0
-            ? `rgba(22, 163, 74, ${0.9 * leafAlpha})`
-            : `rgba(74, 222, 128, ${0.8 * leafAlpha})`;
+            ? `rgba(49, 91, 67, ${0.9 * leafAlpha})`
+            : `rgba(120, 145, 123, ${0.85 * leafAlpha})`;
         drawLeaf(ex, ey, 16 + (maxDepth - depth) * 4, angle - 0.55 + sway, leafColor);
         drawLeaf(ex, ey, 16 + (maxDepth - depth) * 4, angle + 0.55 + sway, leafColor);
       }
@@ -252,8 +252,8 @@ export default function GrowthStageVisual({
         h * 0.44,
         Math.min(w, h) * 0.58
       );
-      sunGrad.addColorStop(0, "rgba(254, 240, 138, 0.28)");
-      sunGrad.addColorStop(0.5, "rgba(134, 239, 172, 0.1)");
+      sunGrad.addColorStop(0, "rgba(234, 232, 224, 0.45)");
+      sunGrad.addColorStop(0.5, "rgba(120, 145, 123, 0.12)");
       sunGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
       ctx.fillStyle = sunGrad;
       ctx.fillRect(0, 0, w, h);
@@ -265,7 +265,7 @@ export default function GrowthStageVisual({
         const endY = soilY + 28;
         const seedY = startY + (endY - startY) * fallT;
 
-        ctx.strokeStyle = "rgba(21, 128, 61, 0.24)";
+        ctx.strokeStyle = "rgba(49, 91, 67, 0.26)";
         ctx.setLineDash([4, 6]);
         ctx.lineWidth = 1.5;
         ctx.beginPath();
@@ -279,7 +279,7 @@ export default function GrowthStageVisual({
         // Moisture ring around settled seed
         if (cycle > 0.44) {
           const ringT = (cycle - 0.44) / 0.56;
-          ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - ringT) * 0.45})`;
+          ctx.strokeStyle = `rgba(120, 145, 123, ${(1 - ringT) * 0.42})`;
           ctx.lineWidth = 1.6;
           ctx.beginPath();
           ctx.arc(cx, endY, 14 + ringT * 36, 0, Math.PI * 2);
@@ -288,7 +288,7 @@ export default function GrowthStageVisual({
 
         if (cycle > 0.36 && cycle < 0.78) {
           const splashT = (cycle - 0.36) / 0.42;
-          ctx.fillStyle = `rgba(92, 64, 44, ${1 - splashT})`;
+          ctx.fillStyle = `rgba(138, 115, 88, ${1 - splashT})`;
           for (const p of particles) {
             const pt = Math.max(0, splashT - p.delay);
             const px = cx + Math.cos(p.angle) * p.speed * pt;
@@ -303,11 +303,11 @@ export default function GrowthStageVisual({
         ctx.save();
         ctx.translate(seedX, seedY);
         ctx.rotate(fallT * 0.65);
-        ctx.fillStyle = "#854d0e";
+        ctx.fillStyle = "#8A7358";
         ctx.beginPath();
         ctx.ellipse(0, 0, 12, 17, 0, 0, Math.PI * 2);
         ctx.fill();
-        ctx.fillStyle = "#eab308";
+        ctx.fillStyle = "#B5A18A";
         ctx.beginPath();
         ctx.ellipse(-3, -4, 4.2, 7.5, -0.2, 0, Math.PI * 2);
         ctx.fill();
@@ -318,12 +318,12 @@ export default function GrowthStageVisual({
 
         drawSoilLayer(w, h, soilY);
 
-        ctx.fillStyle = "#713f12";
+        ctx.fillStyle = "#8A7358";
         ctx.beginPath();
         ctx.ellipse(cx, soilY + 34, 11, 14, 0.2, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.strokeStyle = "rgba(254, 249, 195, 0.88)";
+        ctx.strokeStyle = "rgba(234, 232, 224, 0.88)";
         ctx.lineWidth = 2.8;
         ctx.lineCap = "round";
         ctx.beginPath();
@@ -352,7 +352,7 @@ export default function GrowthStageVisual({
         const tipX = cx + Math.sin(sway) * 18;
         const tipY = soilY + 24 - stemH;
 
-        ctx.strokeStyle = "#16a34a";
+        ctx.strokeStyle = "#315B43";
         ctx.lineWidth = 4.8;
         ctx.beginPath();
         ctx.moveTo(cx, soilY + 24);
@@ -361,8 +361,8 @@ export default function GrowthStageVisual({
 
         if (growT > 0.42) {
           const leafScale = easeOutCubic((growT - 0.42) / 0.58);
-          drawLeaf(tipX, tipY, 48 * leafScale, -2.55 + sway, "#22c55e");
-          drawLeaf(tipX, tipY, 48 * leafScale, -0.58 + sway, "#4ade80");
+          drawLeaf(tipX, tipY, 48 * leafScale, -2.55 + sway, "#315B43");
+          drawLeaf(tipX, tipY, 48 * leafScale, -0.58 + sway, "#78917B");
         }
       } else if (stage === "sapling") {
         const growT = easeOutCubic(Math.min(1, cycle / 0.78));
@@ -370,7 +370,7 @@ export default function GrowthStageVisual({
 
         drawSoilLayer(w, h, soilY);
 
-        ctx.strokeStyle = "rgba(254, 243, 199, 0.55)";
+        ctx.strokeStyle = "rgba(234, 232, 224, 0.62)";
         ctx.lineWidth = 2;
         for (let r = -2; r <= 2; r++) {
           ctx.beginPath();
@@ -402,7 +402,7 @@ export default function GrowthStageVisual({
 
         drawSoilLayer(w, h, soilY);
 
-        ctx.strokeStyle = "rgba(217, 119, 6, 0.42)";
+        ctx.strokeStyle = "rgba(181, 161, 138, 0.55)";
         ctx.lineWidth = 3;
         for (let r = -3; r <= 3; r++) {
           ctx.beginPath();
@@ -434,7 +434,7 @@ export default function GrowthStageVisual({
             ((m.x * w + Math.sin(elapsed * 0.8 + m.phase) * 26) % w + w) % w;
           const my =
             (m.y * soilY + elapsed * 14 + m.phase * 12) % (soilY * 0.85);
-          ctx.fillStyle = "rgba(74, 222, 128, 0.5)";
+          ctx.fillStyle = "rgba(120, 145, 123, 0.42)";
           ctx.beginPath();
           ctx.arc(mx, my, m.r, 0, Math.PI * 2);
           ctx.fill();
