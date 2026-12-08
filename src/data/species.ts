@@ -1,3 +1,10 @@
+import type {
+  ConservationAssessment,
+  ElevationClaim,
+  ScientificField,
+  SpeciesEcoCoefficients,
+} from "./sources";
+
 export interface TreeSpecies {
   id: string;
   commonName: string;
@@ -20,11 +27,75 @@ export interface TreeSpecies {
     coneOrFruit: string;
     ecology: string;
   };
+  endemismClaim: ScientificField<"Endemik" | "Yerli">;
+  conservation: ConservationAssessment;
+  elevationClaim: ScientificField<ElevationClaim>;
+  ecoCoefficients: SpeciesEcoCoefficients;
 }
 
-export const TREE_SPECIES: TreeSpecies[] = [
+type LegacySpeciesInput = Omit<
+  TreeSpecies,
+  "endemismClaim" | "conservation" | "elevationClaim" | "ecoCoefficients"
+> & {
+  conservation: ConservationAssessment;
+};
+
+function createSpeciesRecord(input: LegacySpeciesInput): TreeSpecies {
+  const { conservation, ...base } = input;
+  return {
+    ...base,
+    endemismClaim: {
+      value: base.endemism,
+      status: "unverified",
+      sourceIds: [],
+    },
+    conservation,
+    elevationClaim: {
+      value: {
+        minM: null,
+        maxM: null,
+        displayLabel: base.elevationRange,
+      },
+      status: "unverified",
+      sourceIds: [],
+    },
+    ecoCoefficients: {
+      isScientificallyCalibrated: false,
+      carbonPerYearKg: {
+        value: base.carbonPerYearKg,
+        status: "estimated",
+        sourceIds: [],
+        uncertaintyNote:
+          "Tür ve yaşa özgü allometrik model doğrulanana kadar sayısal hesaplamada kullanılmaz.",
+      },
+      oxygenKgPerYear: {
+        value: base.oxygenKgPerYear,
+        status: "unverified",
+        sourceIds: [],
+        uncertaintyNote:
+          "Net O₂ üretimi stokiyometrik olarak doğrulanmamıştır; arayüzde gösterilmez.",
+      },
+      waterRetentionLitersPerYear: {
+        value: base.waterRetentionLitersPerYear,
+        status: "unverified",
+        sourceIds: [],
+        uncertaintyNote:
+          "Kesişim, infiltrasyon ve evapotranspirasyon ayrımı yapılmadığı için arayüzde gösterilmez.",
+      },
+    },
+  };
+}
+
+const RAW_SPECIES: LegacySpeciesInput[] = [
   {
     id: "kazdagi-goknari",
+    conservation: {
+      assessmentState: "outdated",
+      scale: "global_iucn",
+      category: "EN",
+      status: "unverified",
+      sourceIds: [],
+    },
     commonName: "Kazdağı Göknarı",
     latinName: "Abies nordmanniana subsp. equi-trojani",
     family: "Pinaceae",
@@ -49,6 +120,13 @@ export const TREE_SPECIES: TreeSpecies[] = [
   },
   {
     id: "toros-sediri",
+    conservation: {
+      assessmentState: "outdated",
+      scale: "global_iucn",
+      category: "VU",
+      status: "unverified",
+      sourceIds: [],
+    },
     commonName: "Toros Sediri",
     latinName: "Cedrus libani",
     family: "Pinaceae",
@@ -73,6 +151,11 @@ export const TREE_SPECIES: TreeSpecies[] = [
   },
   {
     id: "dogu-ladini",
+    conservation: {
+      assessmentState: "not_evaluated",
+      status: "unverified",
+      sourceIds: [],
+    },
     commonName: "Doğu Ladini",
     latinName: "Picea orientalis",
     family: "Pinaceae",
@@ -97,6 +180,11 @@ export const TREE_SPECIES: TreeSpecies[] = [
   },
   {
     id: "saricam",
+    conservation: {
+      assessmentState: "not_evaluated",
+      status: "unverified",
+      sourceIds: [],
+    },
     commonName: "Sarıçam",
     latinName: "Pinus sylvestris",
     family: "Pinaceae",
@@ -121,6 +209,11 @@ export const TREE_SPECIES: TreeSpecies[] = [
   },
   {
     id: "dogu-kayini",
+    conservation: {
+      assessmentState: "not_evaluated",
+      status: "unverified",
+      sourceIds: [],
+    },
     commonName: "Doğu Kayını",
     latinName: "Fagus orientalis",
     family: "Fagaceae",
@@ -145,6 +238,11 @@ export const TREE_SPECIES: TreeSpecies[] = [
   },
   {
     id: "kizilcam",
+    conservation: {
+      assessmentState: "not_evaluated",
+      status: "unverified",
+      sourceIds: [],
+    },
     commonName: "Kızılçam",
     latinName: "Pinus brutia",
     family: "Pinaceae",
@@ -168,3 +266,5 @@ export const TREE_SPECIES: TreeSpecies[] = [
     },
   },
 ];
+
+export const TREE_SPECIES: TreeSpecies[] = RAW_SPECIES.map(createSpeciesRecord);

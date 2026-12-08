@@ -1,7 +1,21 @@
+import type {
+  AdministrativeBoundaryType,
+  ElevationClaim,
+  ForestAreaClaim,
+  ScientificField,
+} from "./sources";
+
+export type ForestRegionId =
+  | "marmara"
+  | "karadeniz"
+  | "akdeniz"
+  | "dogu-anadolu";
+
 export interface ForestPoint {
   id: string;
   city: string;
   forest: string;
+  regionId: ForestRegionId;
   shortInfo: string;
   detailInfo: string;
   species: string;
@@ -12,6 +26,59 @@ export interface ForestPoint {
   lat: number;
   /** Gerçek resmi CBS verisi entegre edilene kadar örnek referans veri olduğunu belirtir */
   isSampleCoordinate: boolean;
+  areaClaim: ScientificField<ForestAreaClaim>;
+  elevationClaim: ScientificField<ElevationClaim>;
+  climateClaim: ScientificField<string>;
+  coordinateClaim: ScientificField<{ lon: number; lat: number }>;
+}
+
+type LegacyForestInput = Omit<
+  ForestPoint,
+  "regionId" | "areaClaim" | "elevationClaim" | "climateClaim" | "coordinateClaim"
+> & {
+  regionId: ForestRegionId;
+  boundaryType: AdministrativeBoundaryType;
+};
+
+function createForestRecord(input: LegacyForestInput): ForestPoint {
+  const { regionId, boundaryType, ...base } = input;
+  return {
+    ...base,
+    regionId,
+    areaClaim: {
+      value: {
+        hectares: null,
+        displayLabel: base.area,
+        boundaryType,
+      },
+      status: "unverified",
+      sourceIds: [],
+      uncertaintyNote:
+        "Alan değeri ve idari sınır tanımı resmi envanterle henüz eşleştirilmemiştir.",
+    },
+    elevationClaim: {
+      value: {
+        minM: null,
+        maxM: null,
+        displayLabel: base.elevation,
+      },
+      status: "unverified",
+      sourceIds: [],
+    },
+    climateClaim: {
+      value: base.climate,
+      status: "unverified",
+      sourceIds: [],
+    },
+    coordinateClaim: {
+      value: { lon: base.lon, lat: base.lat },
+      status: base.isSampleCoordinate ? "estimated" : "verified",
+      sourceIds: [],
+      methodologyNote: base.isSampleCoordinate
+        ? "Merkez referans koordinatıdır; resmi CBS poligon sınırı değildir."
+        : undefined,
+    },
+  };
 }
 
 export const ATLAS_METADATA = {
@@ -22,9 +89,11 @@ export const ATLAS_METADATA = {
     "Orman noktaları şu aşamada yaklaşık referans koordinatlarıyla örnek veri olarak sunulmaktadır.",
 };
 
-export const FORESTS: ForestPoint[] = [
+const RAW_FORESTS: LegacyForestInput[] = [
   {
     id: "belgrad",
+    regionId: "marmara",
+    boundaryType: "ekosistem_havzasi",
     city: "İstanbul",
     forest: "Belgrad Ormanı",
     shortInfo: "Marmara’nın en köklü yapraklı orman ekosistemi.",
@@ -40,6 +109,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "kazdaglari",
+    regionId: "marmara",
+    boundaryType: "milli_park",
     city: "Balıkesir / Çanakkale",
     forest: "Kazdağları Ormanları",
     shortInfo: "Endemik Kazdağı göknarının ana vatanı.",
@@ -55,6 +126,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "uludag",
+    regionId: "marmara",
+    boundaryType: "milli_park",
     city: "Bursa",
     forest: "Uludağ Ormanları",
     shortInfo: "Yükseltiye göre değişen çok katmanlı bitki kuşağı.",
@@ -70,6 +143,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "yedigoller",
+    regionId: "karadeniz",
+    boundaryType: "milli_park",
     city: "Bolu",
     forest: "Yedigöller & Abant Ormanları",
     shortInfo: "Heyelan gölleri çevresinde karışık yaşlı orman.",
@@ -85,6 +160,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "yenice",
+    regionId: "karadeniz",
+    boundaryType: "orman_isletme",
     city: "Karabük",
     forest: "Yenice Ormanları",
     shortInfo: "Koruma öncelikli seçilen yaşlı orman sıcak noktası.",
@@ -100,6 +177,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "kure",
+    regionId: "karadeniz",
+    boundaryType: "milli_park",
     city: "Kastamonu / Bartın",
     forest: "Küre Dağları Ormanları",
     shortInfo: "Kanyonlar ve karstik mağaralarla çevrili yaşlı orman.",
@@ -115,6 +194,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "ilgaz",
+    regionId: "karadeniz",
+    boundaryType: "milli_park",
     city: "Çankırı / Kastamonu",
     forest: "Ilgaz Dağı Ormanları",
     shortInfo: "Orta Anadolu ile Karadeniz arasındaki iğne yapraklı kuşak.",
@@ -130,6 +211,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "koprulu",
+    regionId: "akdeniz",
+    boundaryType: "milli_park",
     city: "Antalya",
     forest: "Köprülü Kanyon & Toros Ormanları",
     shortInfo: "Akdeniz’in en geniş doğal servi ormanına ev sahipliği yapar.",
@@ -145,6 +228,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "amanos",
+    regionId: "akdeniz",
+    boundaryType: "ekosistem_havzasi",
     city: "Hatay / Osmaniye",
     forest: "Amanos Dağları Ormanları",
     shortInfo: "Kuzey ve güney florasının kesiştiği nadir ekosistem.",
@@ -160,6 +245,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "firtina",
+    regionId: "karadeniz",
+    boundaryType: "milli_park",
     city: "Rize",
     forest: "Kaçkar & Fırtına Vadisi",
     shortInfo: "Türkiye’nin en yüksek yağış alan ılıman yağmur ormanları.",
@@ -175,6 +262,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "karagol",
+    regionId: "karadeniz",
+    boundaryType: "milli_park",
     city: "Artvin",
     forest: "Karagöl-Sahara Ormanları",
     shortInfo: "Doğu Karadeniz’in el değmemiş ladin ve sarıçam ormanları.",
@@ -190,6 +279,8 @@ export const FORESTS: ForestPoint[] = [
   },
   {
     id: "sarikamis",
+    regionId: "dogu-anadolu",
+    boundaryType: "milli_park",
     city: "Kars",
     forest: "Sarıkamış Sarıçam Ormanları",
     shortInfo: "2.200 metre üzerinde yetişen nadir yüksek irtifa sarıçamları.",
@@ -204,3 +295,5 @@ export const FORESTS: ForestPoint[] = [
     isSampleCoordinate: true,
   },
 ];
+
+export const FORESTS: ForestPoint[] = RAW_FORESTS.map(createForestRecord);

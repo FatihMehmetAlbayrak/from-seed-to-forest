@@ -3,6 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { FORESTS } from "@/data/forests";
+import {
+  getBoundaryTypeLabel,
+  getVerificationBadgeLabel,
+} from "@/data/sources";
 
 export default function ForestComparison() {
   const [leftId, setLeftId] = useState(FORESTS[9]?.id ?? FORESTS[0].id); // Kaçkar & Fırtına
@@ -11,12 +15,44 @@ export default function ForestComparison() {
   const left = FORESTS.find((f) => f.id === leftId) ?? FORESTS[0];
   const right = FORESTS.find((f) => f.id === rightId) ?? FORESTS[1];
 
+  const leftBoundary = left.areaClaim.value?.boundaryType ?? "unspecified";
+  const rightBoundary = right.areaClaim.value?.boundaryType ?? "unspecified";
+  const canCompareArea =
+    left.areaClaim.status === "verified" &&
+    right.areaClaim.status === "verified" &&
+    leftBoundary === rightBoundary;
+
   const rows = [
-    { label: "ŞEHİR / KONUM", leftVal: left.city, rightVal: right.city },
-    { label: "İKLİM KUŞAĞI", leftVal: left.climate, rightVal: right.climate },
-    { label: "RAKIM BANDI", leftVal: left.elevation, rightVal: right.elevation },
-    { label: "ALAN", leftVal: left.area, rightVal: right.area },
-    { label: "BAŞLICA TÜRLER", leftVal: left.species, rightVal: right.species },
+    {
+      label: "ŞEHİR / KONUM",
+      leftVal: left.city,
+      rightVal: right.city,
+      badge: null,
+    },
+    {
+      label: "İKLİM KUŞAĞI",
+      leftVal: left.climate,
+      rightVal: right.climate,
+      badge: getVerificationBadgeLabel(left.climateClaim.status),
+    },
+    {
+      label: "RAKIM BANDI",
+      leftVal: left.elevation,
+      rightVal: right.elevation,
+      badge: getVerificationBadgeLabel(left.elevationClaim.status),
+    },
+    {
+      label: "ALAN & SINIR TİPİ",
+      leftVal: `${left.area} (${getBoundaryTypeLabel(leftBoundary)})`,
+      rightVal: `${right.area} (${getBoundaryTypeLabel(rightBoundary)})`,
+      badge: canCompareArea ? "Doğrulanmış" : "Sayısal Kıyas Kapalı",
+    },
+    {
+      label: "BAŞLICA TÜRLER",
+      leftVal: left.species,
+      rightVal: right.species,
+      badge: null,
+    },
   ];
 
   return (
@@ -35,7 +71,7 @@ export default function ForestComparison() {
           </h2>
           <p className="editorial-body mt-2">
             Türkiye’nin farklı coğrafi kuşaklarındaki iki ormanı seçerek rakım,
-            alan, iklim ve baskın ağaç türlerini karşılaştırın.
+            iklim ve baskın ağaç türlerini inceleyin.
           </p>
         </div>
 
@@ -83,7 +119,16 @@ export default function ForestComparison() {
           </div>
         </div>
 
-        <div className="mt-8 overflow-x-auto border-t border-b border-[var(--color-border)] bg-[var(--color-paper)]">
+        {!canCompareArea && (
+          <div className="mt-6 border-l-2 border-[var(--color-marker)] bg-[var(--color-paper)] px-4 py-3 font-mono text-[11px] text-[var(--color-ink-muted)]">
+            BİLGİ: Alan değerleri henüz resmi envanterle doğrulanmadığı veya
+            farklı idari sınır tanımlarına ({getBoundaryTypeLabel(leftBoundary)}{" "}
+            vs. {getBoundaryTypeLabel(rightBoundary)}) ait olduğu için sayısal
+            alan kıyası yapılmamaktadır.
+          </div>
+        )}
+
+        <div className="mt-6 overflow-x-auto border-t border-b border-[var(--color-border)] bg-[var(--color-paper)]">
           <table className="w-full min-w-[540px] border-collapse text-left">
             <thead>
               <tr className="border-b border-[var(--color-border)]">
@@ -112,7 +157,12 @@ export default function ForestComparison() {
               {rows.map((row) => (
                 <tr key={row.label}>
                   <td className="px-4 py-3.5 font-mono text-[10px] tracking-[0.14em] text-[var(--color-ink-subtle)]">
-                    {row.label}
+                    <div>{row.label}</div>
+                    {row.badge && (
+                      <div className="mt-1 text-[9px] text-[var(--color-ink-subtle)]">
+                        [{row.badge.toUpperCase()}]
+                      </div>
+                    )}
                   </td>
                   <td className="px-4 py-3.5 text-sm text-[var(--color-ink)]">
                     {row.leftVal}

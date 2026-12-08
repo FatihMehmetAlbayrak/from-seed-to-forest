@@ -1,3 +1,5 @@
+import type { VerificationStatus } from "./sources";
+
 export interface ForestLayer {
   id: string;
   elevationLabel: string;
@@ -6,6 +8,8 @@ export interface ForestLayer {
   description: string;
   keyOrganisms: string;
   ecologicalRole: string;
+  verificationStatus?: VerificationStatus;
+  sourceIds?: string[];
 }
 
 export interface SeasonPhase {
@@ -16,6 +20,8 @@ export interface SeasonPhase {
   physiology: string;
   forestState: string;
   metrics: Array<{ label: string; value: string }>;
+  verificationStatus?: VerificationStatus;
+  sourceIds?: string[];
 }
 
 export interface EcologyTopic {
@@ -24,6 +30,8 @@ export interface EcologyTopic {
   title: string;
   summary: string;
   points: Array<{ label: string; detail: string }>;
+  verificationStatus?: VerificationStatus;
+  sourceIds?: string[];
 }
 
 export const FOREST_LAYERS: ForestLayer[] = [

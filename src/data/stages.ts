@@ -1,3 +1,5 @@
+import type { VerificationStatus } from "./sources";
+
 export type GrowthStageKey = "seed" | "sprout" | "sapling" | "tree";
 
 export interface StageMediaSource {
@@ -15,7 +17,12 @@ export interface StageFloor {
   latinTerm: string;
   subtitle: string;
   description: string;
-  scientificFacts: Array<{ label: string; value: string }>;
+  scientificFacts: Array<{
+    label: string;
+    value: string;
+    verificationStatus?: VerificationStatus;
+    sourceIds?: string[];
+  }>;
   bgVar: string;
   media: StageMediaSource;
 }

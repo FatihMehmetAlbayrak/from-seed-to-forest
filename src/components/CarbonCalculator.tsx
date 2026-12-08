@@ -13,10 +13,15 @@ export default function CarbonCalculator() {
   const species =
     TREE_SPECIES.find((s) => s.id === speciesId) ?? TREE_SPECIES[0];
 
-  const totalCarbonKg = species.carbonPerYearKg * treeCount * years;
-  const totalOxygenKg = species.oxygenKgPerYear * treeCount * years;
-  const totalWaterLiters =
-    species.waterRetentionLitersPerYear * treeCount * years;
+  const isCalibrated = species.ecoCoefficients.isScientificallyCalibrated;
+  const carbonRate = species.ecoCoefficients.carbonPerYearKg.value ?? 0;
+  const oxygenRate = species.ecoCoefficients.oxygenKgPerYear.value ?? 0;
+  const waterRate =
+    species.ecoCoefficients.waterRetentionLitersPerYear.value ?? 0;
+
+  const totalCarbonKg = carbonRate * treeCount * years;
+  const totalOxygenKg = oxygenRate * treeCount * years;
+  const totalWaterLiters = waterRate * treeCount * years;
 
   return (
     <section
@@ -27,14 +32,14 @@ export default function CarbonCalculator() {
       <div className="editorial-container">
         <div className="max-w-2xl">
           <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--color-forest)]">
-            EKOLOJİK ETKİ SİMÜLASYONU
+            EKOLOJİK ETKİ ÇERÇEVESİ
           </div>
           <h2 className="editorial-stage-title mt-2">
-            Karbon, Oksijen ve Su Tutulum Hesaplayıcı
+            Karbon, Oksijen ve Su Döngüsü Modeli
           </h2>
           <p className="editorial-body mt-2">
-            Seçtiğiniz yerli ağaç türü, ağaç sayısı ve büyüme süresine göre
-            uzun vadeli yaklaşık ekosistem katkısını hesaplayın.
+            Seçtiğiniz yerli ağaç türü, ağaç sayısı ve zaman ufkuna göre
+            ekosistem süreçlerini inceleyin.
           </p>
         </div>
 
@@ -55,7 +60,7 @@ export default function CarbonCalculator() {
               >
                 {TREE_SPECIES.map((sp) => (
                   <option key={sp.id} value={sp.id}>
-                    {sp.commonName} (~{sp.carbonPerYearKg} kg CO₂/yıl)
+                    {sp.commonName} ({sp.latinName})
                   </option>
                 ))}
               </select>
@@ -63,7 +68,10 @@ export default function CarbonCalculator() {
 
             <div>
               <div className="flex items-center justify-between font-mono text-[10px] tracking-[0.16em]">
-                <label htmlFor="calc-count" className="text-[var(--color-ink-subtle)]">
+                <label
+                  htmlFor="calc-count"
+                  className="text-[var(--color-ink-subtle)]"
+                >
                   AĞAÇ SAYISI
                 </label>
                 <span className="font-semibold text-[var(--color-forest)]">
@@ -105,45 +113,100 @@ export default function CarbonCalculator() {
                 })}
               </div>
             </div>
+
+            {!isCalibrated && (
+              <div className="border-t border-[var(--color-border)] pt-4 font-mono text-[10px] leading-relaxed tracking-[0.08em] text-[var(--color-ink-subtle)]">
+                KALİBRASYON DURUMU: {species.commonName} için yaş eğrisi,
+                iklim/bonitet sınıfı ve hidrolojik katsayılar doğrulanana kadar
+                sayısal çıktı geçici olarak gizlenmiştir.
+              </div>
+            )}
           </div>
 
-          <div className="grid grid-cols-1 divide-y divide-[var(--color-border)] border border-[var(--color-border)] bg-[var(--color-paper)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-            <div className="p-6">
-              <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                TUTULAN KARBON
+          {isCalibrated ? (
+            <div className="grid grid-cols-1 divide-y divide-[var(--color-border)] border border-[var(--color-border)] bg-[var(--color-paper)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="p-6">
+                <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                  TUTULAN KARBON
+                </div>
+                <div className="mt-3 font-serif text-3xl text-[var(--color-forest)] sm:text-4xl">
+                  {(totalCarbonKg / 1000).toFixed(1)} t
+                </div>
+                <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
+                  {totalCarbonKg.toLocaleString("tr-TR")} kg CO₂
+                </div>
               </div>
-              <div className="mt-3 font-serif text-3xl text-[var(--color-forest)] sm:text-4xl">
-                {(totalCarbonKg / 1000).toFixed(1)} t
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
-                {totalCarbonKg.toLocaleString("tr-TR")} kg CO₂
-              </div>
-            </div>
 
-            <div className="p-6">
-              <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                ÜRETİLEN OKSİJEN
+              <div className="p-6">
+                <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                  ÜRETİLEN OKSİJEN
+                </div>
+                <div className="mt-3 font-serif text-3xl text-[var(--color-ink)] sm:text-4xl">
+                  {(totalOxygenKg / 1000).toFixed(1)} t
+                </div>
+                <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
+                  {totalOxygenKg.toLocaleString("tr-TR")} kg O₂
+                </div>
               </div>
-              <div className="mt-3 font-serif text-3xl text-[var(--color-ink)] sm:text-4xl">
-                {(totalOxygenKg / 1000).toFixed(1)} t
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
-                {totalOxygenKg.toLocaleString("tr-TR")} kg O₂
-              </div>
-            </div>
 
-            <div className="p-6">
-              <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                TUTULAN YAĞMUR SUYU
-              </div>
-              <div className="mt-3 font-serif text-3xl text-[var(--color-ink)] sm:text-4xl">
-                {Math.round(totalWaterLiters / 1000).toLocaleString("tr-TR")} m³
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
-                {totalWaterLiters.toLocaleString("tr-TR")} litre
+              <div className="p-6">
+                <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                  TUTULAN YAĞMUR SUYU
+                </div>
+                <div className="mt-3 font-serif text-3xl text-[var(--color-ink)] sm:text-4xl">
+                  {Math.round(totalWaterLiters / 1000).toLocaleString("tr-TR")} m³
+                </div>
+                <div className="mt-1 font-mono text-[11px] text-[var(--color-ink-muted)]">
+                  {totalWaterLiters.toLocaleString("tr-TR")} litre
+                </div>
               </div>
             </div>
-          </div>
+          ) : (
+            <div className="grid grid-cols-1 divide-y divide-[var(--color-border)] border border-[var(--color-border)] bg-[var(--color-paper)] sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+              <div className="p-6">
+                <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-forest)]">
+                  KARBON STOKU &amp; TUTUM
+                </div>
+                <h3 className="mt-2 font-serif text-xl text-[var(--color-ink)]">
+                  Doğrusal Olmayan Büyüme
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                  {treeCount} adet {species.commonName} için {years} yıllık
+                  birikim; fidanlık, hızlı büyüme ve olgunluk fazlarında farklı
+                  hızlarda gerçekleşir. Gerçek hesaplama tür bazlı allometrik
+                  denklemler gerektirir.
+                </p>
+              </div>
+
+              <div className="p-6">
+                <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-forest)]">
+                  NET OKSİJEN DENGESİ
+                </div>
+                <h3 className="mt-2 font-serif text-xl text-[var(--color-ink)]">
+                  Stokiyometrik Sınır
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                  Net O₂ çıkışı, bağlanan net CO₂ kütlesiyle fiziksel olarak
+                  sınırlıdır ve ekosistem solunumu ile ayrışma süreçleri
+                  düşülmeden tek başına değerlendirilemez.
+                </p>
+              </div>
+
+              <div className="p-6">
+                <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-forest)]">
+                  SU DÖNGÜSÜ
+                </div>
+                <h3 className="mt-2 font-serif text-xl text-[var(--color-ink)]">
+                  Tutma, İnfiltrasyon &amp; Terleme
+                </h3>
+                <p className="mt-2 text-xs leading-relaxed text-[var(--color-ink-muted)]">
+                  Taç kesişimi, toprağa sızma (infiltrasyon) ve
+                  evapotranspirasyon; toprak yapısı, eğim ve yerel yağış
+                  rejimine bağlı ayrı hidrolojik süreçlerdir.
+                </p>
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </section>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { ForestPoint } from "@/data/forests";
+import { getVerificationBadgeLabel } from "@/data/sources";
 
 interface ForestDetailDrawerProps {
   forest: ForestPoint | null;
@@ -72,6 +73,15 @@ export default function ForestDetailDrawer({
           </dt>
           <dd className="text-xs font-medium text-[var(--color-ink)]">
             {forest.climate}
+          </dd>
+        </div>
+        <div className="flex items-baseline justify-between gap-4 py-2.5">
+          <dt className="font-mono text-[10px] tracking-[0.14em] text-[var(--color-ink-subtle)]">
+            VERİ DURUMU
+          </dt>
+          <dd className="font-mono text-[10px] tracking-[0.12em] text-[var(--color-ink-muted)]">
+            {getVerificationBadgeLabel(forest.coordinateClaim.status)} Konum ·{" "}
+            {getVerificationBadgeLabel(forest.areaClaim.status)} Alan
           </dd>
         </div>
       </dl>

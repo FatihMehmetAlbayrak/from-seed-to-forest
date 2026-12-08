@@ -4,6 +4,14 @@ import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { FORESTS } from "@/data/forests";
+import {
+  getRelationTypeLabel,
+  getSpeciesForForest,
+} from "@/data/relations";
+import {
+  getBoundaryTypeLabel,
+  getVerificationBadgeLabel,
+} from "@/data/sources";
 
 export function generateStaticParams() {
   return FORESTS.map((forest) => ({ id: forest.id }));
@@ -37,6 +45,8 @@ export default async function ForestDetailPage({
   const forest = FORESTS[index];
   const prevForest = FORESTS[(index - 1 + FORESTS.length) % FORESTS.length];
   const nextForest = FORESTS[(index + 1) % FORESTS.length];
+  const linkedSpecies = getSpeciesForForest(forest.id);
+  const boundaryType = forest.areaClaim.value?.boundaryType ?? "unspecified";
 
   return (
     <div className="min-h-svh bg-[var(--color-paper)] text-[var(--color-ink)]">
@@ -52,7 +62,9 @@ export default async function ForestDetailPage({
             </Link>
             <span className="text-[var(--color-marker)]">
               {forest.city.toUpperCase()} · {forest.lat.toFixed(2)}°N,{" "}
-              {forest.lon.toFixed(2)}°E
+              {forest.lon.toFixed(2)}°E (
+              {getVerificationBadgeLabel(forest.coordinateClaim.status).toUpperCase()}
+              )
             </span>
           </div>
 
@@ -64,14 +76,36 @@ export default async function ForestDetailPage({
               </p>
               <p className="editorial-body mt-5">{forest.detailInfo}</p>
 
+              {linkedSpecies.length > 0 && (
+                <div className="mt-8 border-t border-[var(--color-border)] pt-6">
+                  <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-forest)]">
+                    İLİŞKİLİ ODAK AĞAÇ TÜRLERİ
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-3">
+                    {linkedSpecies.map(({ species, link }) => (
+                      <Link
+                        key={species.id}
+                        href={`/turler/${species.id}`}
+                        className="border border-[var(--color-border-strong)] bg-[var(--color-sand-soft)] px-3.5 py-2 text-xs text-[var(--color-ink)] transition-colors hover:border-[var(--color-forest)] hover:text-[var(--color-forest)]"
+                      >
+                        <span className="font-medium">{species.commonName}</span>
+                        <span className="ml-2 font-mono text-[10px] text-[var(--color-ink-subtle)]">
+                          · {getRelationTypeLabel(link.relationType)}
+                        </span>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               <div className="mt-8 border-t border-[var(--color-border)] pt-6">
                 <div className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                  EKOSİSTEM NOTU
+                  EKOSİSTEM &amp; VERİ DOĞRULAMA NOTU
                 </div>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--color-ink-muted)]">
-                  {forest.isSampleCoordinate
-                    ? "Not: Harita üzerindeki konum noktası yaklaşık referans koordinatıyla gösterilmektedir."
-                    : "Resmi CBS sınır ve konum verisi kullanılmaktadır."}
+                  {forest.coordinateClaim.methodologyNote ??
+                    "Resmi CBS sınır ve konum verisi kullanılmaktadır."}{" "}
+                  {forest.areaClaim.uncertaintyNote}
                 </p>
               </div>
             </div>
@@ -96,15 +130,18 @@ export default async function ForestDetailPage({
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-4">
                   <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                    ALAN
+                    ALAN ({getVerificationBadgeLabel(forest.areaClaim.status).toUpperCase()})
                   </dt>
-                  <dd className="text-sm font-semibold text-[var(--color-forest)]">
-                    {forest.area}
+                  <dd className="text-right text-sm font-semibold text-[var(--color-forest)]">
+                    {forest.area}{" "}
+                    <span className="font-mono text-[10px] font-normal text-[var(--color-ink-subtle)]">
+                      ({getBoundaryTypeLabel(boundaryType)})
+                    </span>
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-4">
                   <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                    RAKIM ARALIĞI
+                    RAKIM ({getVerificationBadgeLabel(forest.elevationClaim.status).toUpperCase()})
                   </dt>
                   <dd className="text-sm font-semibold text-[var(--color-forest)]">
                     {forest.elevation}
@@ -112,7 +149,7 @@ export default async function ForestDetailPage({
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-4">
                   <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                    İKLİM KUŞAĞI
+                    İKLİM ({getVerificationBadgeLabel(forest.climateClaim.status).toUpperCase()})
                   </dt>
                   <dd className="text-right text-sm font-medium text-[var(--color-ink)]">
                     {forest.climate}
