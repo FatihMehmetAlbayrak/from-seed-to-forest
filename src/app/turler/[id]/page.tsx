@@ -3,12 +3,15 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import VerificationBadge from "@/components/ui/VerificationBadge";
+import SourcePanel from "@/components/ui/SourcePanel";
+import DataUnavailable from "@/components/ui/DataUnavailable";
+import RelatedContent from "@/components/ui/RelatedContent";
 import { TREE_SPECIES } from "@/data/species";
 import {
   getForestsForSpecies,
   getRelationTypeLabel,
 } from "@/data/relations";
-import { getVerificationBadgeLabel } from "@/data/sources";
 
 export function generateStaticParams() {
   return TREE_SPECIES.map((sp) => ({ id: sp.id }));
@@ -51,6 +54,12 @@ export default async function SpeciesDetailPage({
       ? `${sp.conservation.category} (${sp.conservation.scale === "global_iucn" ? "IUCN" : "Ulusal"}${sp.conservation.assessmentYear ? `, ${sp.conservation.assessmentYear}` : ""})`
       : "Değerlendirme Kaynağı Bekleniyor";
 
+  const allSourceIds = [
+    ...sp.endemismClaim.sourceIds,
+    ...sp.conservation.sourceIds,
+    ...sp.elevationClaim.sourceIds,
+  ];
+
   return (
     <div className="min-h-svh bg-[var(--color-paper)] text-[var(--color-ink)]">
       <Header />
@@ -63,21 +72,26 @@ export default async function SpeciesDetailPage({
             >
               ← TÜM AĞAÇ TÜRLERİ
             </Link>
-            <span className="text-[var(--color-marker)]">
-              {sp.family.toUpperCase()} · {sp.endemism.toUpperCase()} (
-              {getVerificationBadgeLabel(sp.endemismClaim.status).toUpperCase()})
-            </span>
+            <div className="flex flex-wrap items-center gap-2 text-[var(--color-marker)]">
+              <span>
+                {sp.family.toLocaleUpperCase("tr-TR")} ·{" "}
+                {sp.endemism.toLocaleUpperCase("tr-TR")}
+              </span>
+              <VerificationBadge status={sp.endemismClaim.status} />
+            </div>
           </div>
 
           <div className="mt-10 grid grid-cols-1 gap-12 lg:grid-cols-[55%_45%]">
-            <div>
-              <h1 className="editorial-display">{sp.commonName}</h1>
-              <p className="mt-2 font-mono text-xs italic tracking-[0.08em] text-[var(--color-ink-subtle)]">
-                {sp.latinName}
-              </p>
-              <p className="editorial-body mt-5">{sp.summary}</p>
+            <div className="space-y-8">
+              <div>
+                <h1 className="editorial-display">{sp.commonName}</h1>
+                <p className="mt-2 font-mono text-xs italic tracking-[0.08em] text-[var(--color-ink-subtle)]">
+                  {sp.latinName}
+                </p>
+                <p className="editorial-body mt-5">{sp.summary}</p>
+              </div>
 
-              <div className="mt-10 space-y-6 border-t border-[var(--color-border)] pt-6">
+              <div className="space-y-6 border-t border-[var(--color-border)] pt-6">
                 <div>
                   <h2 className="font-mono text-[10px] tracking-[0.18em] text-[var(--color-forest)]">
                     GÖVDE &amp; KABUK
@@ -112,30 +126,21 @@ export default async function SpeciesDetailPage({
                 </div>
               </div>
 
-              {relatedForests.length > 0 && (
-                <div className="mt-10 border-t border-[var(--color-border)] pt-6">
-                  <h2 className="font-mono text-[10px] tracking-[0.18em] text-[var(--color-forest)]">
-                    İLİŞKİLİ ORMAN EKOSİSTEMLERİ
-                  </h2>
-                  <div className="mt-3 flex flex-wrap gap-3">
-                    {relatedForests.map(({ forest, link }) => (
-                      <Link
-                        key={forest.id}
-                        href={`/ormanlar/${forest.id}`}
-                        className="border border-[var(--color-border-strong)] bg-[var(--color-sand-soft)] px-3.5 py-2 text-xs text-[var(--color-ink)] transition-colors hover:border-[var(--color-forest)] hover:text-[var(--color-forest)]"
-                      >
-                        <span className="font-medium">{forest.forest}</span>
-                        <span className="ml-2 font-mono text-[10px] text-[var(--color-ink-subtle)]">
-                          · {getRelationTypeLabel(link.relationType)}
-                        </span>
-                      </Link>
-                    ))}
-                  </div>
-                </div>
-              )}
+              <RelatedContent
+                title="İlişkili Orman Ekosistemleri"
+                items={relatedForests.map(({ forest, link }) => ({
+                  id: forest.id,
+                  href: `/ormanlar/${forest.id}`,
+                  label: forest.forest,
+                  meta: getRelationTypeLabel(link.relationType),
+                  status: link.status,
+                }))}
+              />
+
+              <SourcePanel sourceIds={allSourceIds} />
             </div>
 
-            <div>
+            <div className="space-y-6">
               <dl className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)]">
                 <div className="flex items-baseline justify-between gap-4 py-4">
                   <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
@@ -146,16 +151,18 @@ export default async function SpeciesDetailPage({
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-4">
-                  <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                    KORUMA DURUMU
+                  <dt className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                    <span>KORUMA DURUMU</span>
+                    <VerificationBadge status={sp.conservation.status} />
                   </dt>
                   <dd className="text-right text-sm font-medium text-[var(--color-ink)]">
                     {conservationText}
                   </dd>
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-4">
-                  <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                    RAKIM ({getVerificationBadgeLabel(sp.elevationClaim.status).toUpperCase()})
+                  <dt className="flex items-center gap-2 font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
+                    <span>RAKIM</span>
+                    <VerificationBadge status={sp.elevationClaim.status} />
                   </dt>
                   <dd className="text-sm font-semibold text-[var(--color-forest)]">
                     {sp.elevationRange}
@@ -179,17 +186,6 @@ export default async function SpeciesDetailPage({
                 </div>
                 <div className="flex items-baseline justify-between gap-4 py-4">
                   <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
-                    KARBON MODELİ
-                  </dt>
-                  <dd className="text-right font-mono text-[11px] text-[var(--color-ink-muted)]">
-                    {sp.ecoCoefficients.isScientificallyCalibrated &&
-                    sp.ecoCoefficients.carbonPerYearKg.value !== null
-                      ? `~${sp.ecoCoefficients.carbonPerYearKg.value} kg CO₂/yıl`
-                      : "Kalibrasyon Bekliyor"}
-                  </dd>
-                </div>
-                <div className="flex items-baseline justify-between gap-4 py-4">
-                  <dt className="font-mono text-[10px] tracking-[0.16em] text-[var(--color-ink-subtle)]">
                     BAŞLICA BÖLGELER
                   </dt>
                   <dd className="text-right text-sm font-medium text-[var(--color-ink)]">
@@ -198,10 +194,18 @@ export default async function SpeciesDetailPage({
                 </div>
               </dl>
 
-              <div className="mt-6">
+              {!sp.ecoCoefficients.isScientificallyCalibrated && (
+                <DataUnavailable
+                  title="Karbon ve Su Katsayıları Kalibre Edilmedi"
+                  description="Bu tür için yaş eğrisi ve allometrik karbon/su modelleri bilimsel olarak doğrulanana kadar sayısal hesaplama değerleri gösterilmemektedir."
+                  status="estimated"
+                />
+              )}
+
+              <div>
                 <Link
                   href="/ekosistem#hesaplayici"
-                  className="inline-block border border-[var(--color-border-strong)] bg-[var(--color-sand-soft)] px-4 py-2 font-mono text-[11px] tracking-[0.14em] text-[var(--color-ink)] transition-colors hover:border-[var(--color-forest)] hover:text-[var(--color-forest)]"
+                  className="inline-flex min-h-[44px] items-center border border-[var(--color-border-strong)] bg-[var(--color-sand-soft)] px-4 py-2 font-mono text-[11px] tracking-[0.14em] text-[var(--color-ink)] transition-colors hover:border-[var(--color-forest)] hover:text-[var(--color-forest)]"
                 >
                   KARBON &amp; SU DÖNGÜSÜ ÇERÇEVESİNİ İNCELE →
                 </Link>

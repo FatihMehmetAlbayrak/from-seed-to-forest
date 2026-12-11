@@ -19,7 +19,7 @@ export default function ForestTooltip({
 
   return (
     <div
-      className={`pointer-events-none absolute z-30 hidden sm:block w-60 -translate-y-1/2 border border-[var(--color-border-strong)] bg-[var(--color-paper)]/96 px-3.5 py-2.5 backdrop-blur-sm transition-all duration-150 ${
+      className={`editorial-panel-enter pointer-events-none absolute z-30 hidden sm:block w-60 -translate-y-1/2 border border-[var(--color-border-strong)] bg-[var(--color-paper)]/96 px-3.5 py-2.5 backdrop-blur-sm transition-all duration-150 motion-reduce:transition-none ${
         placeLeft ? "-translate-x-[calc(100%+18px)]" : "translate-x-[18px]"
       }`}
       style={{

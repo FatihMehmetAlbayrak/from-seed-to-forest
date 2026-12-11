@@ -9,8 +9,8 @@
   --color-sand: #EAE8E0;
 
   /* Derived Text & Hairline Borders */
-  --color-ink-muted: color-mix(in srgb, var(--color-ink) 68%, transparent);
-  --color-ink-subtle: color-mix(in srgb, var(--color-ink) 48%, transparent);
+  --color-ink-muted: color-mix(in srgb, var(--color-ink) 72%, transparent);
+  --color-ink-subtle: color-mix(in srgb, var(--color-ink) 60%, transparent);
   --color-border: color-mix(in srgb, var(--color-ink) 14%, transparent);
   --color-border-strong: color-mix(in srgb, var(--color-ink) 28%, transparent);
   --color-sand-soft: color-mix(in srgb, var(--color-sand) 48%, var(--color-paper));
@@ -42,6 +42,11 @@
   --text-display: clamp(2.35rem, 4.6vw, 4rem);
   --text-stage-title: clamp(2.1rem, 3.8vw, 3.25rem);
   --text-lead: clamp(0.95rem, 1.1vw, 1.0625rem);
+
+  /* Editorial Motion Tokens */
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-micro: 180ms;
+  --duration-panel: 260ms;
 }
 
 @theme inline {
@@ -97,5 +102,71 @@ body {
     font-size: var(--text-lead);
     line-height: 1.7;
     color: var(--color-ink-muted);
+  }
+
+  .editorial-panel-enter {
+    animation: editorialFadeUp var(--duration-panel) var(--ease-editorial) both;
+  }
+
+  .marker-selected-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: markerBreath 3.2s var(--ease-editorial) infinite;
+  }
+
+  .leaf-fall-gentle {
+    animation: leafDrift 4.8s ease-in-out infinite;
+  }
+}
+
+@keyframes editorialFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes markerBreath {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.45;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.18;
+  }
+}
+
+@keyframes leafDrift {
+  0% {
+    transform: translate(0, 0) rotate(0deg);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.85;
+  }
+  82% {
+    opacity: 0.75;
+  }
+  100% {
+    transform: translate(10px, 34px) rotate(28deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .editorial-panel-enter,
+  .marker-selected-pulse,
+  .leaf-fall-gentle {
+    animation: none;
   }
 }

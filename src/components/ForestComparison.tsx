@@ -2,15 +2,17 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import VerificationBadge from "@/components/ui/VerificationBadge";
+import DataUnavailable from "@/components/ui/DataUnavailable";
 import { FORESTS } from "@/data/forests";
 import {
   getBoundaryTypeLabel,
-  getVerificationBadgeLabel,
+  type VerificationStatus,
 } from "@/data/sources";
 
 export default function ForestComparison() {
-  const [leftId, setLeftId] = useState(FORESTS[9]?.id ?? FORESTS[0].id); // Kaçkar & Fırtına
-  const [rightId, setRightId] = useState(FORESTS[11]?.id ?? FORESTS[1].id); // Sarıkamış
+  const [leftId, setLeftId] = useState(FORESTS[9]?.id ?? FORESTS[0].id);
+  const [rightId, setRightId] = useState(FORESTS[11]?.id ?? FORESTS[1].id);
 
   const left = FORESTS.find((f) => f.id === leftId) ?? FORESTS[0];
   const right = FORESTS.find((f) => f.id === rightId) ?? FORESTS[1];
@@ -22,36 +24,39 @@ export default function ForestComparison() {
     right.areaClaim.status === "verified" &&
     leftBoundary === rightBoundary;
 
-  const rows = [
+  const rows: Array<{
+    label: string;
+    leftVal: string;
+    rightVal: string;
+    status?: VerificationStatus;
+  }> = [
     {
       label: "ŞEHİR / KONUM",
       leftVal: left.city,
       rightVal: right.city,
-      badge: null,
     },
     {
       label: "İKLİM KUŞAĞI",
       leftVal: left.climate,
       rightVal: right.climate,
-      badge: getVerificationBadgeLabel(left.climateClaim.status),
+      status: left.climateClaim.status,
     },
     {
       label: "RAKIM BANDI",
       leftVal: left.elevation,
       rightVal: right.elevation,
-      badge: getVerificationBadgeLabel(left.elevationClaim.status),
+      status: left.elevationClaim.status,
     },
     {
       label: "ALAN & SINIR TİPİ",
       leftVal: `${left.area} (${getBoundaryTypeLabel(leftBoundary)})`,
       rightVal: `${right.area} (${getBoundaryTypeLabel(rightBoundary)})`,
-      badge: canCompareArea ? "Doğrulanmış" : "Sayısal Kıyas Kapalı",
+      status: canCompareArea ? "verified" : "unverified",
     },
     {
       label: "BAŞLICA TÜRLER",
       leftVal: left.species,
       rightVal: right.species,
-      badge: null,
     },
   ];
 
@@ -87,10 +92,10 @@ export default function ForestComparison() {
               id="compare-left"
               value={left.id}
               onChange={(e) => setLeftId(e.target.value)}
-              className="mt-2 w-full border border-[var(--color-border-strong)] bg-[var(--color-paper)] px-3.5 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-forest)] focus:outline-none"
+              className="mt-2 min-h-[44px] w-full border border-[var(--color-border-strong)] bg-[var(--color-paper)] px-3.5 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-forest)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-forest)]"
             >
               {FORESTS.map((f) => (
-                <option key={f.id} value={f.id}>
+                <option key={f.id} value={f.id} disabled={f.id === right.id}>
                   {f.forest} ({f.city})
                 </option>
               ))}
@@ -108,10 +113,10 @@ export default function ForestComparison() {
               id="compare-right"
               value={right.id}
               onChange={(e) => setRightId(e.target.value)}
-              className="mt-2 w-full border border-[var(--color-border-strong)] bg-[var(--color-paper)] px-3.5 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-forest)] focus:outline-none"
+              className="mt-2 min-h-[44px] w-full border border-[var(--color-border-strong)] bg-[var(--color-paper)] px-3.5 py-2.5 text-sm text-[var(--color-ink)] focus:border-[var(--color-forest)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-forest)]"
             >
               {FORESTS.map((f) => (
-                <option key={f.id} value={f.id}>
+                <option key={f.id} value={f.id} disabled={f.id === left.id}>
                   {f.forest} ({f.city})
                 </option>
               ))}
@@ -120,11 +125,12 @@ export default function ForestComparison() {
         </div>
 
         {!canCompareArea && (
-          <div className="mt-6 border-l-2 border-[var(--color-marker)] bg-[var(--color-paper)] px-4 py-3 font-mono text-[11px] text-[var(--color-ink-muted)]">
-            BİLGİ: Alan değerleri henüz resmi envanterle doğrulanmadığı veya
-            farklı idari sınır tanımlarına ({getBoundaryTypeLabel(leftBoundary)}{" "}
-            vs. {getBoundaryTypeLabel(rightBoundary)}) ait olduğu için sayısal
-            alan kıyası yapılmamaktadır.
+          <div className="mt-6">
+            <DataUnavailable
+              title="Sayısal Alan Karşılaştırması Kapalı"
+              description={`Alan değerleri henüz resmi envanterle doğrulanmadığı veya farklı idari sınır tanımlarına (${getBoundaryTypeLabel(leftBoundary)} vs. ${getBoundaryTypeLabel(rightBoundary)}) ait olduğu için sayısal alan kıyası yapılmamaktadır.`}
+              status="unverified"
+            />
           </div>
         )}
 
@@ -157,12 +163,10 @@ export default function ForestComparison() {
               {rows.map((row) => (
                 <tr key={row.label}>
                   <td className="px-4 py-3.5 font-mono text-[10px] tracking-[0.14em] text-[var(--color-ink-subtle)]">
-                    <div>{row.label}</div>
-                    {row.badge && (
-                      <div className="mt-1 text-[9px] text-[var(--color-ink-subtle)]">
-                        [{row.badge.toUpperCase()}]
-                      </div>
-                    )}
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span>{row.label}</span>
+                      {row.status && <VerificationBadge status={row.status} />}
+                    </div>
                   </td>
                   <td className="px-4 py-3.5 text-sm text-[var(--color-ink)]">
                     {row.leftVal}

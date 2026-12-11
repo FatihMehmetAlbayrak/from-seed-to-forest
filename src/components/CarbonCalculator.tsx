@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import VerificationBadge from "@/components/ui/VerificationBadge";
 import { TREE_SPECIES } from "@/data/species";
 
 const HORIZONS = [10, 25, 50] as const;
@@ -31,15 +32,19 @@ export default function CarbonCalculator() {
     >
       <div className="editorial-container">
         <div className="max-w-2xl">
-          <div className="font-mono text-[10px] tracking-[0.22em] text-[var(--color-forest)]">
-            EKOLOJİK ETKİ ÇERÇEVESİ
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono text-[10px] tracking-[0.22em] text-[var(--color-forest)]">
+              EKOLOJİK ETKİ ÇERÇEVESİ · KAVRAMSAL ÖNİZLEME
+            </span>
+            <VerificationBadge status="estimated" />
           </div>
           <h2 className="editorial-stage-title mt-2">
             Karbon, Oksijen ve Su Döngüsü Modeli
           </h2>
           <p className="editorial-body mt-2">
-            Seçtiğiniz yerli ağaç türü, ağaç sayısı ve zaman ufkuna göre
-            ekosistem süreçlerini inceleyin.
+            Aşağıdaki kontroller gelecekteki doğrulanmış modelin parametre
+            yapısını gösterir; tür ve zaman ufkuna göre süreçlerin nasıl
+            ayrıştığını inceleyin.
           </p>
         </div>
 
@@ -100,8 +105,9 @@ export default function CarbonCalculator() {
                     <button
                       key={h}
                       type="button"
+                      aria-pressed={active}
                       onClick={() => setYears(h)}
-                      className={`flex-1 cursor-pointer border py-2 font-mono text-xs tracking-[0.14em] transition-colors ${
+                      className={`min-h-[44px] flex-1 cursor-pointer border py-2 font-mono text-xs tracking-[0.14em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-forest)] ${
                         active
                           ? "border-[var(--color-forest)] bg-[var(--color-forest)] text-[var(--color-paper)]"
                           : "border-[var(--color-border-strong)] bg-[var(--color-paper)] text-[var(--color-ink-muted)] hover:text-[var(--color-ink)]"
@@ -112,6 +118,10 @@ export default function CarbonCalculator() {
                   );
                 })}
               </div>
+              <p className="mt-2 text-[11px] leading-relaxed text-[var(--color-ink-subtle)]">
+                Kontroller kalibrasyon sonrası allometrik tür katsayısı, meşcere
+                yoğunluğu ve büyüme fazını belirlemek için kullanılacaktır.
+              </p>
             </div>
 
             {!isCalibrated && (

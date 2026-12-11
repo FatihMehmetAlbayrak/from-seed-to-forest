@@ -10,10 +10,23 @@ export default function GrowthStory() {
   const [isStoryInView, setIsStoryInView] = useState(false);
   const sectionRef = useRef<HTMLElement | null>(null);
   const intersectingRef = useRef<Set<number>>(new Set());
+  const progressRef = useRef<number>(0);
 
   useEffect(() => {
     const section = sectionRef.current;
     if (!section) return;
+
+    const updateScrollProgress = () => {
+      const rect = section.getBoundingClientRect();
+      const viewportH = window.innerHeight || 800;
+      const totalScrollable = Math.max(1, rect.height - viewportH * 0.65);
+      const raw = (viewportH * 0.35 - rect.top) / totalScrollable;
+      progressRef.current = Math.max(0, Math.min(1, raw));
+    };
+
+    updateScrollProgress();
+    window.addEventListener("scroll", updateScrollProgress, { passive: true });
+    window.addEventListener("resize", updateScrollProgress, { passive: true });
 
     const sectionObserver = new IntersectionObserver(
       (entries) => {
@@ -29,7 +42,11 @@ export default function GrowthStory() {
       section.querySelectorAll<HTMLElement>("article[data-stage]")
     );
     if (articles.length === 0) {
-      return () => sectionObserver.disconnect();
+      return () => {
+        window.removeEventListener("scroll", updateScrollProgress);
+        window.removeEventListener("resize", updateScrollProgress);
+        sectionObserver.disconnect();
+      };
     }
 
     const pickClosestStage = () => {
@@ -76,6 +93,8 @@ export default function GrowthStory() {
 
     articles.forEach((el) => stageObserver.observe(el));
     return () => {
+      window.removeEventListener("scroll", updateScrollProgress);
+      window.removeEventListener("resize", updateScrollProgress);
       sectionObserver.disconnect();
       stageObserver.disconnect();
     };
@@ -98,6 +117,7 @@ export default function GrowthStory() {
             stage={currentStage.stage}
             media={currentStage.media}
             isActive={isStoryInView}
+            progressRef={progressRef}
           />
         </div>
 

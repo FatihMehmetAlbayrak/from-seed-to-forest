@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import VerificationBadge from "@/components/ui/VerificationBadge";
 import { TREE_SPECIES } from "@/data/species";
-import { getVerificationBadgeLabel } from "@/data/sources";
 
 const FILTERS = ["Tümü", "İğne Yapraklı", "Geniş Yapraklı", "Endemik"] as const;
 
@@ -18,15 +18,20 @@ export default function SpeciesCatalog() {
 
   return (
     <div>
-      <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-[var(--color-border)] pb-3">
+      <div
+        role="group"
+        aria-label="Tür filtreleri"
+        className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-b border-[var(--color-border)] pb-3"
+      >
         {FILTERS.map((item) => {
           const active = filter === item;
           return (
             <button
               key={item}
               type="button"
+              aria-pressed={active}
               onClick={() => setFilter(item)}
-              className={`cursor-pointer font-mono text-[10px] tracking-[0.16em] uppercase transition-colors ${
+              className={`min-h-[36px] cursor-pointer px-1 font-mono text-[10px] tracking-[0.16em] uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-forest)] ${
                 active
                   ? "font-semibold text-[var(--color-forest)] underline underline-offset-4"
                   : "text-[var(--color-ink-subtle)] hover:text-[var(--color-ink)]"
@@ -55,7 +60,7 @@ export default function SpeciesCatalog() {
               <div>
                 <div className="flex items-center justify-between gap-2 font-mono text-[10px] tracking-[0.16em]">
                   <span className="text-[var(--color-forest)]">
-                    {sp.leafType.toUpperCase()}
+                    {sp.leafType.toLocaleUpperCase("tr-TR")}
                   </span>
                   <span
                     className={
@@ -64,14 +69,14 @@ export default function SpeciesCatalog() {
                         : "text-[var(--color-ink-subtle)]"
                     }
                   >
-                    {sp.endemism.toUpperCase()}
+                    {sp.endemism.toLocaleUpperCase("tr-TR")}
                   </span>
                 </div>
 
                 <h2 className="mt-2 font-serif text-3xl text-[var(--color-ink)]">
                   <Link
                     href={`/turler/${sp.id}`}
-                    className="hover:text-[var(--color-forest)]"
+                    className="hover:text-[var(--color-forest)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-forest)]"
                   >
                     {sp.commonName}
                   </Link>
@@ -88,15 +93,16 @@ export default function SpeciesCatalog() {
 
               <div className="mt-5">
                 <dl className="divide-y divide-[var(--color-border)] border-t border-b border-[var(--color-border)] text-xs">
-                  <div className="flex justify-between gap-3 py-2">
-                    <dt className="font-mono text-[10px] text-[var(--color-ink-subtle)]">
-                      RAKIM ({getVerificationBadgeLabel(sp.elevationClaim.status).toUpperCase()})
+                  <div className="flex items-center justify-between gap-3 py-2">
+                    <dt className="flex items-center gap-1.5 font-mono text-[10px] text-[var(--color-ink-subtle)]">
+                      <span>RAKIM</span>
+                      <VerificationBadge status={sp.elevationClaim.status} />
                     </dt>
                     <dd className="font-medium text-[var(--color-ink)]">
                       {sp.elevationRange}
                     </dd>
                   </div>
-                  <div className="flex justify-between gap-3 py-2">
+                  <div className="flex items-center justify-between gap-3 py-2">
                     <dt className="font-mono text-[10px] text-[var(--color-ink-subtle)]">
                       MAKS. BOY
                     </dt>
@@ -104,7 +110,7 @@ export default function SpeciesCatalog() {
                       {sp.maxHeight}
                     </dd>
                   </div>
-                  <div className="flex justify-between gap-3 py-2">
+                  <div className="flex items-center justify-between gap-3 py-2">
                     <dt className="font-mono text-[10px] text-[var(--color-ink-subtle)]">
                       KORUMA STATÜSÜ
                     </dt>
@@ -117,7 +123,7 @@ export default function SpeciesCatalog() {
                 <div className="mt-3">
                   <Link
                     href={`/turler/${sp.id}`}
-                    className="font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--color-forest)] hover:underline"
+                    className="inline-flex min-h-[36px] items-center font-mono text-[11px] font-semibold tracking-[0.14em] text-[var(--color-forest)] hover:underline"
                   >
                     BOTANİK PROFİLİ AÇ →
                   </Link>
